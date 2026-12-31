@@ -2,3 +2,7 @@
 __pycache__/
 .terraform/
 *.tfstate*
+
+terraform/healing-config
+.terraform/
+*.tfstate*
