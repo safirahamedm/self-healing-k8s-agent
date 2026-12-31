@@ -17,3 +17,14 @@ spec:
           image: healing-app:v1
           ports:
             - containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: "64Mi"
+            limits:
+              memory: "256Mi"
