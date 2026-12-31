@@ -1,0 +1,28 @@
+server:
+  retention: "1d"
+  persistentVolume:
+    enabled: false
+
+alertmanager:
+  persistence:
+    enabled: false
+
+kube-state-metrics:
+  enabled: true
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: healing-app
+        rules:
+          - alert: PodRestarting
+            expr: increase(kube_pod_container_status_restarts_total{namespace="default"}[5m]) > 0
+          - alert: PodOutOfMemory
+            expr: kube_pod_container_status_last_terminated_reason{namespace="default",reason="OOMKilled"} == 1 and on(namespace,pod,container) increase(kube_pod_container_status_restarts_total[5m]) > 0
+          - alert: ImagePullFailed
+            expr: kube_pod_container_status_waiting_reason{namespace="default",reason=~"ImagePullBackOff|ErrImagePull"} == 1
+            for: 1m
