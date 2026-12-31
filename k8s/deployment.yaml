@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: healing-app:v1
+          image: ghcr.io/safirahamedm/self-healing-k8s-agent:94b7ab5893067cebf6ee8e08d76d69d5732ae8e4
           ports:
             - containerPort: 8000
           livenessProbe:
