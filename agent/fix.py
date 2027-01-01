@@ -2,6 +2,7 @@ import subprocess
 from pathlib import Path
 from collect import collect, kubectl
 from diagnose import diagnose
+from datetime import datetime
 
 def git(*args):
     subprocess.run(["git", *args], check=True)
@@ -26,16 +27,31 @@ def rollback_image():
         git("push")
 
 answer = diagnose(collect())
+def log(text):
+    with open("agent/agent.log", "a", encoding="utf-8") as file:
+        file.write(f"\n[{datetime.now():%Y-%m-%d %H:%M:%S}]\n{text}\n")
+
+evidence = collect()
+log("SAW:\n" + evidence)
+answer = diagnose(evidence)
+log("SUGGESTED:\n" + answer)
 print(answer)
 action = answer.strip().splitlines()[-1].strip(" *`")
 
-if action not in ("ACTION: restart_pod", "ACTION: raise_memory", "ACTION: rollback_image"):
+allowed = ("ACTION: restart_pod", "ACTION: raise_memory", "ACTION: rollback_image")
+
+if action not in allowed:
+    log("RESULT: no action")
     print("No action taken.")
 elif input(f"Approve {action}? (y/n): ").lower() != "y":
+    log("RESULT: rejected by user")
     print("Nothing changed.")
-elif action == "ACTION: restart_pod":
-    print(kubectl("delete", "pod", "-l", "app=healing-app"))
-elif action == "ACTION: rollback_image":
-    rollback_image()
 else:
-    raise_memory()
+    log("APPROVED: " + action)
+    if action == "ACTION: restart_pod":
+        print(kubectl("delete", "pod", "-l", "app=healing-app"))
+    elif action == "ACTION: raise_memory":
+        raise_memory()
+    else:
+        rollback_image()
+    log("RESULT: action step finished")
