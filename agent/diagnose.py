@@ -8,8 +8,8 @@ def diagnose(evidence):
     prompt = ("You are a Kubernetes troubleshooter. In simple English, give: "
               "1) the problem, 2) the proof from the report, 3) one suggested fix. "
               "If unsure, say so. End with exactly one line: "
-              "ACTION: restart_pod or ACTION: none. Choose restart_pod only "
-              "if a fresh pod could help.\n\nREPORT:\n" + evidence)
+              "ACTION: restart_pod, ACTION: raise_memory, ACTION: rollback_image or ACTION: none. "
+              "Choose raise_memory only for OOMKilled.\n\nREPORT:\n" + evidence)
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
     request = urllib.request.Request(URL, data=body, headers={
         "Content-Type": "application/json",
