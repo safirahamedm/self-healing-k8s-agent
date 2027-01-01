@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/safirahamedm/self-healing-k8s-agent:049978717ec08b9b2cd2977d229bf4618b9fed52
+          image: ghcr.io/safirahamedm/self-healing-k8s-agent:bad-tag
           ports:
             - containerPort: 8000
           livenessProbe:
